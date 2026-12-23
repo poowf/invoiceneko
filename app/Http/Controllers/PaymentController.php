@@ -60,6 +60,12 @@ class PaymentController extends Controller
      */
     public function store(CreatePaymentRequest $request, Company $company, Invoice $invoice)
     {
+        if ($invoice->company_id != $company->id) {
+            flash('You do not have the authorisation to create a payment for the selected invoice', 'error');
+
+            return redirect()->back();
+        }
+
         $payment = new Payment();
         $payment->fill($request->all());
         $payment->receiveddate = Carbon::createFromFormat('j F, Y', $request->input('receiveddate'))->startOfDay();
